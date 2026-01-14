@@ -1,0 +1,41 @@
+{
+  "name": "json-aws-secrets-to-appsettings",
+  "displayName": "Conversor JSON ASWS Secrets <-> Dotnet appsettings",
+  "description": "Converte JSON flat do AWS Secrets Manager em appsettings.json hierárquico do .NET (e vice-versa), usando separador __.",
+  "version": "0.1.0",
+  "publisher": "protonsec",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other",
+    "Formatters"
+  ],
+  "activationEvents": [
+    "onCommand:json.flatToHierarchical",
+    "onCommand:json.hierarchicalToFlat"
+  ],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "json.flatToHierarchical",
+        "title": "JSON: Flat → Hierárquico (AWS Secrets → appsettings)"
+      },
+      {
+        "command": "json.hierarchicalToFlat",
+        "title": "JSON: Hierárquico → Flat (appsettings → AWS Secrets)"
+      }
+    ]
+  },
+  "scripts": {
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "prepublishOnly": "npm run compile"
+  },
+  "devDependencies": {
+    "@types/node": "^20.10.0",
+    "@types/vscode": "^1.85.0",
+    "typescript": "^5.3.3"
+  }
+}
