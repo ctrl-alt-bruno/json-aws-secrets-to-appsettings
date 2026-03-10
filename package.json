@@ -1,41 +1,54 @@
 {
-  "name": "json-aws-secrets-to-appsettings",
-  "displayName": "Conversor JSON ASWS Secrets <-> Dotnet appsettings",
-  "description": "Converte JSON flat do AWS Secrets Manager em appsettings.json hierárquico do .NET (e vice-versa), usando separador __.",
-  "version": "0.1.0",
-  "publisher": "protonsec",
-  "engines": {
-    "vscode": "^1.85.0"
-  },
   "categories": [
     "Other",
     "Formatters"
   ],
-  "activationEvents": [
-    "onCommand:json.flatToHierarchical",
-    "onCommand:json.hierarchicalToFlat"
-  ],
-  "main": "./dist/extension.js",
   "contributes": {
     "commands": [
       {
         "command": "json.flatToHierarchical",
-        "title": "JSON: Flat → Hierárquico (AWS Secrets → appsettings)"
+        "title": "JSON: Convert Flat → Hierarchical (.NET appsettings)"
       },
       {
         "command": "json.hierarchicalToFlat",
-        "title": "JSON: Hierárquico → Flat (appsettings → AWS Secrets)"
+        "title": "JSON: Convert Hierarchical → Flat (AWS Secrets Manager)"
+      },
+      {
+        "command": "json.copyResult",
+        "title": "JSON: Copy Result to Clipboard"
       }
-    ]
+    ],
+    "configuration": {
+      "title": "AWS Secrets ↔ appsettings Converter",
+      "properties": {
+        "jsonAwsSecrets.separator": {
+          "type": "string",
+          "default": "__",
+          "description": "Separator used to represent nested keys in flat JSON format."
+        }
+      }
+    }
   },
-  "scripts": {
-    "compile": "tsc -p ./",
-    "watch": "tsc -watch -p ./",
-    "prepublishOnly": "npm run compile"
-  },
+  "description": "Convert between flat JSON used in AWS Secrets Manager and hierarchical .NET appsettings.json format, using the __ separator for nested configuration keys.",
   "devDependencies": {
     "@types/node": "^20.10.0",
     "@types/vscode": "^1.85.0",
     "typescript": "^5.3.3"
-  }
+  },
+  "displayName": "AWS Secrets Manager ↔ .NET appsettings.json Converter",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "activationEvents": [],
+  "license": "MIT",
+  "main": "./dist/extension.js",
+  "name": "json-aws-secrets-to-appsettings",
+  "publisher": "BrunodeToledo",
+  "repository": "https://github.com/ctrl-alt-bruno/json-aws-secrets-to-appsettings",
+  "scripts": {
+    "compile": "tsc -p ./",
+    "prepublishOnly": "npm run compile",
+    "watch": "tsc -watch -p ./"
+  },
+  "version": "0.1.3"
 }

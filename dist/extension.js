@@ -34,8 +34,12 @@ var __importStar = (this && this.__importStar) || (function () {
 })();
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.activate = activate;
+exports.deactivate = deactivate;
 const vscode = __importStar(require("vscode"));
 const jsonUtils_1 = require("./jsonUtils");
+function getSeparator() {
+    return vscode.workspace.getConfiguration("jsonAwsSecrets").get("separator", "__");
+}
 function transform(transformFn) {
     const editor = vscode.window.activeTextEditor;
     if (!editor)
@@ -46,7 +50,12 @@ function transform(transformFn) {
         : editor.document.getText(selection);
     try {
         const parsed = JSON.parse(text);
-        const transformed = (0, jsonUtils_1.ordenarJSON)(transformFn(parsed));
+        if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
+            vscode.window.showErrorMessage("Input must be a plain JSON object.");
+            return;
+        }
+        const sep = getSeparator();
+        const transformed = (0, jsonUtils_1.sortJSON)(transformFn(parsed, sep));
         const output = JSON.stringify(transformed, null, 2);
         editor.edit(editBuilder => {
             if (selection.isEmpty) {
@@ -59,18 +68,19 @@ function transform(transformFn) {
         });
     }
     catch (e) {
-        vscode.window.showErrorMessage(`JSON inválido: ${e.message}`);
+        vscode.window.showErrorMessage(`Invalid JSON: ${e.message}`);
     }
 }
 function activate(context) {
-    context.subscriptions.push(vscode.commands.registerCommand("json.flatToHierarchical", () => transform(json => (0, jsonUtils_1.unflattenJSON)(json))));
-    context.subscriptions.push(vscode.commands.registerCommand("json.hierarchicalToFlat", () => transform(json => (0, jsonUtils_1.flattenJSON)(json))));
+    context.subscriptions.push(vscode.commands.registerCommand("json.flatToHierarchical", () => transform((json, sep) => (0, jsonUtils_1.unflattenJSON)(json, sep))));
+    context.subscriptions.push(vscode.commands.registerCommand("json.hierarchicalToFlat", () => transform((json, sep) => (0, jsonUtils_1.flattenJSON)(json, "", sep))));
     context.subscriptions.push(vscode.commands.registerCommand("json.copyResult", async () => {
         const editor = vscode.window.activeTextEditor;
         if (!editor)
             return;
         await vscode.env.clipboard.writeText(editor.document.getText());
-        vscode.window.showInformationMessage("Resultado copiado para a área de transferência!");
+        vscode.window.showInformationMessage("Result copied to clipboard!");
     }));
 }
+function deactivate() { }
 //# sourceMappingURL=extension.js.map

@@ -2,11 +2,15 @@ import * as vscode from "vscode";
 import {
   flattenJSON,
   unflattenJSON,
-  ordenarJSON
+  sortJSON
 } from "./jsonUtils";
 
+function getSeparator(): string {
+  return vscode.workspace.getConfiguration("jsonAwsSecrets").get<string>("separator", "__");
+}
+
 function transform(
-  transformFn: (json: any) => any
+  transformFn: (json: Record<string, any>, sep: string) => Record<string, any>
 ) {
   const editor = vscode.window.activeTextEditor;
   if (!editor) return;
@@ -18,7 +22,13 @@ function transform(
 
   try {
     const parsed = JSON.parse(text);
-    const transformed = ordenarJSON(transformFn(parsed));
+    if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
+      vscode.window.showErrorMessage("Input must be a plain JSON object.");
+      return;
+    }
+
+    const sep = getSeparator();
+    const transformed = sortJSON(transformFn(parsed, sep));
     const output = JSON.stringify(transformed, null, 2);
 
     editor.edit(editBuilder => {
@@ -33,7 +43,7 @@ function transform(
       }
     });
   } catch (e: any) {
-    vscode.window.showErrorMessage(`JSON inválido: ${e.message}`);
+    vscode.window.showErrorMessage(`Invalid JSON: ${e.message}`);
   }
 }
 
@@ -41,13 +51,13 @@ export function activate(context: vscode.ExtensionContext) {
 
   context.subscriptions.push(
     vscode.commands.registerCommand("json.flatToHierarchical", () =>
-      transform(json => unflattenJSON(json))
+      transform((json, sep) => unflattenJSON(json, sep))
     )
   );
 
   context.subscriptions.push(
     vscode.commands.registerCommand("json.hierarchicalToFlat", () =>
-      transform(json => flattenJSON(json))
+      transform((json, sep) => flattenJSON(json, "", sep))
     )
   );
 
@@ -57,7 +67,9 @@ export function activate(context: vscode.ExtensionContext) {
       if (!editor) return;
 
       await vscode.env.clipboard.writeText(editor.document.getText());
-      vscode.window.showInformationMessage("Resultado copiado para a área de transferência!");
+      vscode.window.showInformationMessage("Result copied to clipboard!");
     })
   );
 }
+
+export function deactivate() {}
